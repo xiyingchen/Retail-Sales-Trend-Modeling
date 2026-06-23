@@ -1,0 +1,9 @@
+{
+  "observations": 229,
+  "features": 51,
+  "best_validation_model": "Last Value",
+  "best_test_model": "Last Value",
+  "forecast_horizon_months": 12,
+  "validation_rmse": 20185.368010167225,
+  "test_rmse": 5302.425261815847
+}

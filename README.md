@@ -1,14 +1,14 @@
 # Retail Sales Trend Modeling
 
-Forecasting pipeline for U.S. retail sales using official Federal Reserve Economic Data (FRED). The project engineers lag, seasonal, and macroeconomic features from 120+ months of monthly data, then compares multiple forecasting models with a time-based train/validation/test workflow.
+Forecasting pipeline for U.S. retail sales using official Federal Reserve Economic Data (FRED). The project engineers lag, seasonal, and macroeconomic features from 120+ months of monthly data, then compares **13 forecasting models** with a time-based train/validation/test workflow.
 
 ## Overview
 
 This repository analyzes and predicts consumer demand trends in U.S. retail and food services sales. The workflow includes:
 
 - Downloading monthly retail sales and macroeconomic indicators from FRED
-- Engineering 20+ time-based and macroeconomic features
-- Comparing Ridge Regression, Random Forest, SARIMA, and Prophet
+- Engineering 50+ time-based and macroeconomic features (leakage-safe)
+- Comparing baselines, machine learning, and classical time-series models
 - Selecting the most reliable model using validation and held-out test performance
 
 **Target series:** [RSAFS](https://fred.stlouisfed.org/series/RSAFS) — Advance Retail Sales: Retail and Food Services, seasonally adjusted
@@ -28,12 +28,16 @@ Retail-Sales-Trend-Modeling/
 │   ├── data_loader.py
 │   ├── feature_engineering.py
 │   ├── models.py
-│   └── evaluation.py
+│   ├── evaluation.py
+│   └── visualization.py
 ├── data/
 │   ├── raw/
 │   └── processed/
 ├── models/
 ├── outputs/
+│   ├── figures/
+│   ├── validation_model_comparison.csv
+│   └── test_model_comparison.csv
 ├── requirements.txt
 └── README.md
 ```
@@ -68,13 +72,31 @@ python scripts/run_pipeline.py --refresh
 jupyter notebook notebooks/retail_sales_trend_modeling.ipynb
 ```
 
+## Models Compared
+
+| Category | Model | Description |
+|----------|-------|-------------|
+| **Baselines** | Last Value | Previous month's sales |
+| | Seasonal Naive | Same month in the prior year |
+| | 12-Month Moving Average | Trailing 12-month mean |
+| **Linear ML** | Linear Regression | OLS on engineered features |
+| | Ridge Regression | L2-regularized linear model |
+| | Elastic Net | L1/L2-regularized linear model |
+| **Tree ML** | Random Forest | Bagged decision trees |
+| | Gradient Boosting | Sequential boosted trees |
+| | Hist Gradient Boosting | Histogram-based gradient boosting |
+| **Time Series** | SARIMA | Seasonal ARIMA on retail sales |
+| | SARIMAX | SARIMA with macro exogenous variables |
+| | Holt-Winters | Exponential smoothing with trend and seasonality |
+| | Prophet | Facebook Prophet decomposition |
+
 ## Methodology
 
 ### Data
 
 - Monthly observations from January 2005 onward (240+ months)
 - Retail sales target plus seven macroeconomic series from FRED
-- Missing values handled through lag/rolling feature construction and row-wise dropping after feature generation
+- Features use only information available before the forecast date (no target leakage)
 
 ### Feature Engineering
 
@@ -82,20 +104,9 @@ Features include:
 
 - Calendar and seasonal encodings (month, quarter, sine/cosine terms)
 - Lagged retail sales (1, 2, 3, 6, 12, 24 months)
-- Rolling means and standard deviations (3, 6, 12 months)
-- Month-over-month and year-over-year growth rates
-- Lagged and year-over-year macroeconomic indicators
-
-### Modeling
-
-Models evaluated:
-
-| Model | Description |
-|-------|-------------|
-| Ridge Regression | Regularized linear model on engineered features |
-| Random Forest | Nonlinear ensemble on engineered features |
-| SARIMA | Seasonal time series model on retail sales |
-| Prophet | Additive/multiplicative seasonality decomposition |
+- Lagged rolling means and standard deviations (3, 6, 12 months)
+- Lagged month-over-month and year-over-year growth rates
+- Lagged macroeconomic levels and year-over-year changes
 
 ### Evaluation
 
@@ -115,6 +126,17 @@ Running the pipeline writes:
 - `data/processed/features.csv` — modeling dataset
 - `outputs/validation_model_comparison.csv` — validation metrics
 - `outputs/test_model_comparison.csv` — test metrics
+- `outputs/figures/` — forecast and model comparison charts
+- `outputs/run_summary.json` — run metadata
+- `models/best_model.joblib` — serialized best model
+
+## Results Preview
+
+![Retail Sales History](outputs/figures/retail_sales_history.png)
+
+![Validation RMSE](outputs/figures/validation_rmse_comparison.png)
+
+![Test Forecast](outputs/figures/test_forecast_best_model.png)
 
 ## Author
 

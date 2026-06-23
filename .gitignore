@@ -35,6 +35,9 @@ models/*.pkl
 models/*.joblib
 !models/.gitkeep
 
-# Outputs
-outputs/
-*.log
+# Outputs (keep figures and summary for portfolio)
+outputs/*
+!outputs/figures/
+!outputs/figures/**
+!outputs/*.csv
+!outputs/run_summary.json

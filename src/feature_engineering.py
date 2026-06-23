@@ -34,19 +34,21 @@ def add_rolling_features(
     column: str = "retail_sales",
     windows: tuple[int, ...] = (3, 6, 12),
 ) -> pd.DataFrame:
+    """Rolling stats use only past observations (shifted by one period)."""
     out = df.copy()
     for window in windows:
-        out[f"{column}_roll_mean_{window}"] = out[column].rolling(window).mean()
-        out[f"{column}_roll_std_{window}"] = out[column].rolling(window).std()
+        out[f"{column}_roll_mean_{window}"] = out[column].shift(1).rolling(window).mean()
+        out[f"{column}_roll_std_{window}"] = out[column].shift(1).rolling(window).std()
     return out
 
 
 def add_growth_features(df: pd.DataFrame, column: str = "retail_sales") -> pd.DataFrame:
+    """Growth rates are lagged so the target month is not included."""
     out = df.copy()
-    out[f"{column}_mom_pct"] = out[column].pct_change(1) * 100
-    out[f"{column}_yoy_pct"] = out[column].pct_change(12) * 100
-    out[f"{column}_diff_1"] = out[column].diff(1)
-    out[f"{column}_diff_12"] = out[column].diff(12)
+    out[f"{column}_mom_pct"] = out[column].pct_change(1).shift(1) * 100
+    out[f"{column}_yoy_pct"] = out[column].pct_change(12).shift(1) * 100
+    out[f"{column}_diff_1"] = out[column].diff(1).shift(1)
+    out[f"{column}_diff_12"] = out[column].diff(12).shift(1)
     return out
 
 
@@ -64,7 +66,8 @@ def add_macro_features(df: pd.DataFrame) -> pd.DataFrame:
     for col in macro_cols:
         if col in out.columns:
             out[f"{col}_lag_1"] = out[col].shift(1)
-            out[f"{col}_yoy_pct"] = out[col].pct_change(12) * 100
+            out[f"{col}_lag_3"] = out[col].shift(3)
+            out[f"{col}_yoy_pct"] = out[col].pct_change(12).shift(1) * 100
     return out
 
 
